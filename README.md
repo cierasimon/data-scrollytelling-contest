@@ -6,7 +6,7 @@ crashes in North Carolina from 2016–2025.
 
 ## Live Website
 
-[Explore the Interactive Story](https://cierasimon.github.io/nc-crash-scrollytelling/)
+[Explore the Interactive Story](https://cierasimon.github.io/data-scrollytelling-contest/#stop2)
 
 ## Overview
 
