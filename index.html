@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>When Severe Crashes Turn Deadly | Ciera Simon</title>
+
+<style>
+:root {
+    --background: #101419;
+    --panel: #20262e;
+    --yellow: #ffd15c;
+    --white: #f5f3ed;
+    --muted: #aeb8c4;
+    --red: #e97862;
+    --green: #72c6a0;
+    --blue: #78b5db;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--white);
+    font-family: system-ui, sans-serif;
+    line-height: 1.7;
+}
+
+h1, h2, h3, p {
+    margin-top: 0;
+}
+
+h1 {
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    line-height: 1.02;
+    letter-spacing: -3px;
+    max-width: 950px;
+}
+
+h2 {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    line-height: 1.15;
+}
+
+a {
+    color: var(--yellow);
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 4px;
+}
+
+.eyebrow {
+    color: var(--yellow);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+#progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 5px;
+    width: 0;
+    background: var(--yellow);
+    z-index: 100;
+}
+
+.topbar {
+    position: sticky;
+    top: 5px;
+    z-index: 90;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 5%;
+    background: #101419f5;
+    border-bottom: 1px solid #353d47;
+    font-size: 12px;
+}
+
+.brand {
+    color: var(--yellow);
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.hero {
+    max-width: 1200px;
+    margin: auto;
+    padding: 90px 6%;
+    min-height: 90vh;
+}
+
+.hero p {
+    max-width: 650px;
+    font-size: 19px;
+    color: var(--muted);
+}
+
+.start {
+    display: inline-block;
+    background: var(--yellow);
+    color: #101419;
+    padding: 14px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 800;
+}
+
+.roadscene {
+    position: relative;
+    height: 210px;
+    background: linear-gradient(#87bad0, #d4e3e6);
+    border-radius: 15px;
+    overflow: hidden;
+    transition: background .6s;
+    margin: 20px 0;
+}
+
+.roadscene.night {
+    background: linear-gradient(#0a1024, #263956);
+}
+
+.sun {
+    position: absolute;
+    top: 22px;
+    right: 14%;
+    width: 38px;
+    height: 38px;
+    background: #ffe18c;
+    border-radius: 50%;
+}
+
+.night .sun {
+    background: #e5ecff;
+    box-shadow: 0 0 25px #c7d9ff66;
+}
+
+.mountains {
+    position: absolute;
+    bottom: 65px;
+    width: 100%;
+    height: 100px;
+    background: #52766a;
+    clip-path: polygon(
+        0 100%, 0 65%, 12% 15%, 25% 75%,
+        39% 25%, 55% 80%, 72% 10%,
+        86% 60%, 100% 25%, 100% 100%
+    );
+}
+
+.night .mountains {
+    background: #243e40;
+}
+
+.road {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 85px;
+    background: #343b43;
+    border-top: 5px solid #e6e6e6;
+    border-bottom: 5px solid #e6e6e6;
+}
+
+.lanes {
+    position: absolute;
+    top: 37px;
+    width: 200%;
+    height: 4px;
+    background: repeating-linear-gradient(
+        to right,
+        var(--yellow) 0 35px,
+        transparent 35px 70px
+    );
+    animation: roadMove 1.8s linear infinite;
+}
+
+@keyframes roadMove {
+    from { transform: translateX(0); }
+    to { transform: translateX(-70px); }
+}
+
+.car {
+    position: absolute;
+    bottom: 40px;
+    left: 8%;
+    width: 110px;
+    height: 58px;
+    transition: left .7s ease;
+    z-index: 3;
+}
+
+.car svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.headlight {
+    opacity: 0;
+    transition: opacity .4s;
+}
+
+.night .headlight {
+    opacity: .55;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.stat {
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid #39434d;
+    border-radius: 12px;
+}
+
+.stat strong {
+    display: block;
+    color: var(--yellow);
+    font-size: clamp(1.5rem, 3vw, 2.6rem);
+}
+
+.stat span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.story {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 5%;
+    max-width: 1400px;
+    margin: auto;
+    padding: 0 5%;
+}
+
+.dashboard {
+    position: sticky;
+    top: 80px;
+    height: fit-content;
+    padding: 22px;
+    background: var(--panel);
+    border: 1px solid #414b57;
+    border-radius: 18px;
+    box-shadow: 0 20px 50px #0005;
+}
+
+.dashboard .roadscene {
+    height: 160px;
+    margin: 12px 0;
+}
+
+.route {
+    display: flex;
+    gap: 7px;
+    margin: 15px 0;
+}
+
+.route a {
+    flex: 1;
+    text-align: center;
+    border: 1px solid #68737e;
+    padding: 7px;
+    border-radius: 5px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.route a.current {
+    background: var(--yellow);
+    color: #101419;
+    border-color: var(--yellow);
+    font-weight: 800;
+}
+
+#visual {
+    min-height: 230px;
+}
+
+.step {
+    min-height: 95vh;
+    padding: 65px 0 65px 25px;
+    border-left: 2px dashed #59636e;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    scroll-margin-top: 75px;
+}
+
+.number {
+    color: var(--yellow);
+    font-size: clamp(3rem, 7vw, 5rem);
+    font-weight: 850;
+    line-height: 1.1;
+    margin: 10px 0;
+}
+
+.quiz {
+    margin: 20px 0;
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid #48525e;
+    border-radius: 12px;
+}
+
+.quiz h3 {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.quiz button {
+    width: 100%;
+    display: block;
+    margin: 8px 0;
+    padding: 12px;
+    text-align: left;
+    border-radius: 7px;
+    border: 1px solid #5c6773;
+    background: #141a20;
+    color: var(--white);
+    transition: .2s;
+}
+
+.quiz button:hover:not(:disabled) {
+    border-color: var(--yellow);
+    transform: translateX(3px);
+}
+
+.quiz button.correct {
+    background: #204e3d;
+    border-color: var(--green);
+}
+
+.quiz button.incorrect {
+    background: #64372f;
+    border-color: var(--red);
+}
+
+.quiz button:disabled {
+    cursor: default;
+}
+
+.feedback {
+    font-size: 14px;
+    color: var(--yellow);
+    margin-top: 12px;
+}
+
+.bar {
+    height: 24px;
+    background: #101419;
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 7px 0 20px;
+}
+
+.bar span {
+    display: block;
+    height: 100%;
+    border-radius: 5px;
+    transition: width .6s ease;
+}
+
+.barlabel {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.dotgrid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 6px;
+    margin: 20px 0;
+}
+
+.dot {
+    aspect-ratio: 1;
+    background: var(--blue);
+    border-radius: 4px;
+}
+
+.dot.fatal {
+    background: var(--red);
+}
+
+.legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.legend i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 5px;
+    border-radius: 3px;
+}
+
+.gauge {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    margin: auto;
+}
+
+.toggle {
+    background: var(--yellow);
+    color: #101419;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-weight: 700;
+}
+
+.lab {
+    background: var(--panel);
+    border: 1px solid #46515e;
+    border-top: 5px solid var(--yellow);
+    padding: 25px;
+    border-radius: 12px;
+    margin: 25px 0;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--yellow);
+    margin: 15px 0;
+}
+
+.result {
+    font-size: 2.5rem;
+    color: var(--yellow);
+    font-weight: 800;
+}
+
+.mobilechart {
+    display: none;
+}
+
+footer {
+    max-width: 950px;
+    margin: auto;
+    padding: 80px 5%;
+}
+
+.finish {
+    text-align: center;
+    padding: 35px 20px;
+    background: var(--panel);
+    border: 1px solid #49535f;
+    border-radius: 15px;
+    margin-bottom: 60px;
+}
+
+.checkered {
+    height: 16px;
+    margin: 20px 0;
+    background: conic-gradient(
+        white 25%, #15191e 0 50%,
+        white 0 75%, #15191e 0
+    ) 0 0 / 16px 16px;
+}
+
+@media (max-width: 800px) {
+    .story {
+        display: block;
+    }
+
+    .dashboard {
+        display: none;
+    }
+
+    .step {
+        min-height: auto;
+        padding: 45px 0 45px 15px;
+    }
+
+    .mobilechart {
+        display: block;
+        padding: 18px;
+        background: var(--panel);
+        border-radius: 12px;
+        margin: 15px 0;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding-top: 55px;
+    }
+
+    h1 {
+        letter-spacing: -1px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="progress"></div>
+
+<div class="topbar">
+    <div class="brand">NC / ROAD INVESTIGATION</div>
+    <div id="score" aria-live="polite">0 / 5 checkpoints</div>
+</div>
+
+<header class="hero">
+
+    <div class="eyebrow">
+        An interactive data story · North Carolina
+    </div>
+
+    <h1>When severe crashes turn deadly.</h1>
+
+    <p>
+        Every crash has a different story. But across ten years
+        of North Carolina crash records, patterns emerge.
+        What can speeding, alcohol involvement and darkness
+        tell us about fatal outcomes?
+    </p>
+
+    <div class="roadscene" id="heroRoad"></div>
+
+    <div class="stats">
+        <div class="stat">
+            <strong>51,741</strong>
+            <span>Severe crashes analyzed</span>
+        </div>
+
+        <div class="stat">
+            <strong>14,195</strong>
+            <span>Fatal crashes</span>
+        </div>
+
+        <div class="stat">
+            <strong>10 years</strong>
+            <span>2016–2025</span>
+        </div>
+    </div>
+
+    <p>
+        Take a journey through the data. Make predictions,
+        investigate the evidence and test your understanding
+        at five checkpoints along the way.
+    </p>
+
+    <p class="muted">
+        By Ciera Simon · Duke University · IDS 702
+    </p>
+
+    <a class="start" href="#stop1">Start your investigation ↓</a>
+
+</header>
+
+<main class="story">
+
+<aside class="dashboard">
+
+    <div class="eyebrow" id="checkpoint">
+        Checkpoint 01 / 05
+    </div>
+
+    <div class="roadscene" id="dashboardRoad"></div>
+
+    <nav class="route" aria-label="Story checkpoints">
+        <a href="#stop1">01</a>
+        <a href="#stop2">02</a>
+        <a href="#stop3">03</a>
+        <a href="#stop4">04</a>
+        <a href="#stop5">05</a>
+    </nav>
+
+    <div id="visual"></div>
+
+    <p class="muted">
+        Illustrated road journey. Not a physical crash simulation.
+    </p>
+
+</aside>
+
+<div class="chapters">
+
+<section class="step" id="stop1" data-index="0">
+
+    <div class="eyebrow">01 · Entering the highway</div>
+
+    <div class="number">27.4%</div>
+
+    <h2>Understanding the scale.</h2>
+
+    <p>
+        Between 2016 and 2025, our analytical dataset
+        contained 51,741 fatal or serious-injury crashes
+        across North Carolina.
+    </p>
+
+    <p>
+        Of these, 14,195 were fatal and 37,546 were
+        classified as serious-injury crashes.
+    </p>
+
+    <div class="mobilechart" data-chart="0"></div>
+
+    <p>
+        This distinction matters. Our study examines what
+        is associated with fatal outcomes among crashes
+        that are already severe. It does not estimate the
+        probability of crashing during an ordinary drive.
+    </p>
+
+    <div class="quiz" data-correct="1"
+         data-explain="The denominator contains only fatal and serious-injury crashes. We cannot generalize this percentage to all crashes or all trips.">
+
+        <div class="eyebrow">Checkpoint 01</div>
+
+        <h3>What does the 27.4% represent?</h3>
+
+        <button data-choice="0">
+            The probability of dying on any drive
+        </button>
+
+        <button data-choice="1">
+            The fatal share of severe crashes in our sample
+        </button>
+
+        <button data-choice="2">
+            The fatal share of every crash in North Carolina
+        </button>
+
+        <div class="feedback" aria-live="polite"></div>
+
+    </div>
+
+</section>
+
+<section class="step" id="stop2" data-index="1">
+
+    <div class="eyebrow">02 · The speed limit</div>
+
+    <h2>What happens when speeding enters the picture?</h2>
+
+    <p>
+        Speeding can reduce reaction time and increase
+        the energy involved in a collision. But how strongly
+        is recorded speeding associated with fatal outcomes
+        in our dataset?
+    </p>
+
+    <div class="quiz" data-correct="2"
+         data-explain="The adjusted odds ratio was approximately 1.62, representing 62% higher fatal odds among severe crashes with recorded speeding.">
+
+        <div class="eyebrow">Checkpoint 02</div>
+
+        <h3>
+            Predict the increase in adjusted fatal odds
+            associated with recorded speeding.
+        </h3>
+
+        <button data-choice="0">12% higher</button>
+        <button data-choice="1">30% higher</button>
+        <button data-choice="2">62% higher</button>
+
+        <div class="feedback" aria-live="polite"></div>
+
+    </div>
+
+    <div class="number">1.62×</div>
+
+    <div class="mobilechart" data-chart="1"></div>
+
+    <p>
+        Holding other modeled variables constant, recorded
+        speeding was associated with approximately 62%
+        higher odds of a fatal outcome.
+    </p>
+
+    <p>
+        Higher odds do not mean the probability increases
+        by the same percentage. Explore that distinction
+        using the simulator below.
+    </p>
+
+    <div class="lab">
+
+        <div class="eyebrow">Interactive dashboard</div>
+
+        <h3>Odds versus probability</h3>
+
+        <label for="baseline">
+            Hypothetical baseline probability:
+            <strong id="baselineValue">25%</strong>
+        </label>
+
+        <input id="baseline" type="range"
+               min="5" max="80" value="25">
+
+        <div class="barlabel">
+            <span>Without recorded speeding</span>
+            <strong id="baseLabel">25%</strong>
+        </div>
+
+        <div class="bar">
+            <span id="baseBar"
+                  style="width:25%;background:var(--blue)">
+            </span>
+        </div>
+
+        <div class="barlabel">
+            <span>Applying the 1.62 odds ratio</span>
+            <strong id="adjustedLabel"></strong>
+        </div>
+
+        <div class="bar">
+            <span id="adjustedBar"
+                  style="background:var(--red)">
+            </span>
+        </div>
+
+        <div class="result" id="difference"></div>
+
+        <p class="muted">
+            Difference in percentage points. This is a
+            hypothetical mathematical illustration, not
+            a personalized prediction or causal estimate.
+        </p>
+
+    </div>
+
+</section>
+
+<section class="step" id="stop3" data-index="2">
+
+    <div class="eyebrow">03 · After sunset</div>
+
+    <h2>Does alcohol tell a different story after dark?</h2>
+
+    <p>
+        Darkness changes visibility and driving conditions.
+        We investigated whether the association between
+        recorded alcohol involvement and fatal outcomes
+        differed between daylight and darkness.
+    </p>
+
+    <div class="quiz" data-correct="0"
+         data-explain="The estimated alcohol odds ratio was 1.51 in daylight and 1.42 in darkness. The daylight estimate was slightly larger, but the difference was not statistically significant.">
+
+        <div class="eyebrow">Checkpoint 03</div>
+
+        <h3>
+            Which lighting condition had the larger
+            estimated alcohol odds ratio?
+        </h3>
+
+        <button data-choice="0">Daylight</button>
+        <button data-choice="1">Darkness</button>
+        <button data-choice="2">Exactly equal</button>
+
+        <div class="feedback" aria-live="polite"></div>
+
+    </div>
+
+    <div class="lab">
+
+        <div class="eyebrow">Change your driving environment</div>
+
+        <div class="roadscene" id="lightRoad"></div>
+
+        <button class="toggle" id="lightToggle"
+                aria-pressed="false">
+            Switch to darkness
+        </button>
+
+        <div class="result" id="lightOR">1.51×</div>
+
+        <p id="lightText">
+            In daylight, recorded alcohol involvement
+            was associated with 51% higher adjusted fatal odds.
+        </p>
+
+        <p class="muted">
+            Compared with crashes without recorded alcohol
+            involvement under the same lighting condition.
+        </p>
+
+    </div>
+
+    <div class="mobilechart" data-chart="2"></div>
+
+    <p>
+        Alcohol involvement was associated with higher
+        estimated fatal odds under both lighting conditions.
+        The evidence does not establish that its association
+        is stronger in one condition than the other.
+    </p>
+
+</section>
+
+<section class="step" id="stop4" data-index="3">
+
+    <div class="eyebrow">04 · Reading the road signs</div>
+
+    <h2>Not every difference is statistically meaningful.</h2>
+
+    <p>
+        We used a logistic regression interaction model
+        to investigate whether the alcohol association
+        differed by lighting condition.
+    </p>
+
+    <div class="number">0.224</div>
+
+    <p>
+        The likelihood ratio test produced a p-value
+        of approximately 0.224.
+    </p>
+
+    <div class="mobilechart" data-chart="3"></div>
+
+    <p>
+        The estimated ratio of alcohol odds ratios was
+        0.94, with a 95% confidence interval from
+        0.85 to 1.04.
+    </p>
+
+    <div class="quiz" data-correct="2"
+         data-explain="The p-value exceeds 0.05 and the confidence interval includes 1. We do not have sufficient evidence that the alcohol association differs by lighting. This does not prove the associations are identical.">
+
+        <div class="eyebrow">Checkpoint 04</div>
+
+        <h3>What is the appropriate conclusion?</h3>
+
+        <button data-choice="0">
+            Alcohol only matters in daylight
+        </button>
+
+        <button data-choice="1">
+            The associations are proven to be identical
+        </button>
+
+        <button data-choice="2">
+            There is insufficient evidence of an interaction
+        </button>
+
+        <div class="feedback" aria-live="polite"></div>
+
+    </div>
+
+    <p>
+        Statistical uncertainty is an important part of
+        interpreting evidence. A difference between two
+        estimates is not automatically evidence of a
+        meaningful underlying difference.
+    </p>
+
+</section>
+
+<section class="step" id="stop5" data-index="4">
+
+    <div class="eyebrow">05 · The final intersection</div>
+
+    <h2>What can the data actually tell us?</h2>
+
+    <p>
+        Imagine two counties with different numbers of
+        severe crashes. Does the county with more crashes
+        necessarily have more dangerous roads?
+    </p>
+
+    <p>
+        Not necessarily. Traffic volume, population,
+        distance traveled and road characteristics can
+        all influence the number of recorded crashes.
+    </p>
+
+    <div class="mobilechart" data-chart="4"></div>
+
+    <div class="quiz" data-correct="1"
+         data-explain="Traffic exposure provides a denominator for comparing crash risk. Severe-crash counts alone cannot tell us the probability of crashing per mile traveled.">
+
+        <div class="eyebrow">Checkpoint 05</div>
+
+        <h3>
+            What additional information would help compare
+            driving risk across counties?
+        </h3>
+
+        <button data-choice="0">
+            Only the number of fatal crashes
+        </button>
+
+        <button data-choice="1">
+            Vehicle miles traveled and traffic exposure
+        </button>
+
+        <button data-choice="2">
+            Only the county names
+        </button>
+
+        <div class="feedback" aria-live="polite"></div>
+
+    </div>
+
+    <p>
+        Our analysis identifies associations within a
+        specific population of severe crashes. Additional
+        exposure data would be necessary to estimate
+        broader road safety risks.
+    </p>
+
+</section>
+
+</div>
+</main>
+
+<footer>
+
+    <div class="finish">
+
+        <div class="checkered"></div>
+
+        <div class="eyebrow">Destination reached</div>
+
+        <h2>Investigation complete?</h2>
+
+        <div class="result" id="finalScore">0 / 5</div>
+
+        <p id="finalMessage">
+            Complete the five checkpoints to see your results.
+        </p>
+
+        <button class="toggle" id="reset">
+            Restart investigation
+        </button>
+
+        <div class="checkered"></div>
+
+    </div>
+
+    <div class="eyebrow">The road ahead</div>
+
+    <h2>Prevention should not wait until dark.</h2>
+
+    <p>
+        The findings highlight the importance of
+        investigating speeding-related severe crashes
+        and addressing impaired driving across both
+        daylight and nighttime conditions.
+    </p>
+
+    <p>
+        These observational results can help inform
+        further research and traffic safety discussions.
+        They do not establish the causal effects of
+        specific interventions.
+    </p>
+
+    <h2>Behind the data</h2>
+
+    <div class="lab">
+
+        <h3>Dataset and methodology</h3>
+
+        <p>
+            The original dataset contained 53,917 records
+            from the North Carolina Department of
+            Transportation, covering 2016–2025.
+        </p>
+
+        <p>
+            We excluded 2,106 dawn and dusk records
+            and 70 records with unknown or other lighting
+            classifications, leaving 51,741 observations.
+        </p>
+
+        <p>
+            Logistic regression models examined fatal
+            versus serious-injury outcomes while accounting
+            for speeding, alcohol involvement, lighting,
+            motorcycle involvement, vehicle count and
+            year terms.
+        </p>
+
+        <h3>Limitations</h3>
+
+        <p>
+            The analysis is conditional on severe crashes.
+            Unmeasured confounding, imperfect model fit
+            and potential dependence between observations
+            limit interpretation. Associations should not
+            be interpreted as causal effects.
+        </p>
+
+        <p>
+            The interactive probability calculator uses
+            hypothetical baseline probabilities and the
+            reported speeding odds ratio. It does not
+            reproduce individual fitted model predictions.
+        </p>
+
+    </div>
+
+    <h3>Sources and attribution</h3>
+
+    <p>
+        Data:
+        <a href="https://ncdot.maps.arcgis.com/home/item.html?id=967bdaaadb4a4c1eb3e3d4e849b43719">
+            NCDOT Fatal and Serious Injury Crashes
+        </a>
+    </p>
+
+    <p>
+        Original research:
+        <a href="https://github.com/yihanc09/IDS-702-Final-Project">
+            Where, When, &amp; Why We Crash
+        </a>
+        — Yihan Chen, Ciera Simon and Yihan Wang.
+    </p>
+
+    <p>
+        Individual scrollytelling adaptation by Ciera Simon,
+        Duke University, IDS 702.
+    </p>
+
+    <p class="muted">
+        Prepared for the CAUSE Student Data Scrollytelling
+        Contest. Automotive illustrations are decorative.
+        Statistical graphics are based on the group analysis.
+    </p>
+
+</footer>
+
+<script>
+
+function roadScene(id) {
+
+    document.getElementById(id).innerHTML = `
+        <div class="sun"></div>
+        <div class="mountains"></div>
+
+        <div class="road">
+            <div class="lanes"></div>
+        </div>
+
+        <div class="car">
+            <svg viewBox="0 0 120 65"
+                 aria-hidden="true">
+
+                <polygon class="headlight"
+                    points="112,35 280,12 280,65 112,45"
+                    fill="#fff2a6"/>
+
+                <path
+                    d="M5 48 L5 35 L25 29 L42 12
+                       L80 12 L99 29 L115 35
+                       L115 48 Z"
+                    fill="#eab74e"
+                    stroke="#101419"
+                    stroke-width="2"/>
+
+                <path
+                    d="M33 29 L45 16 L77 16 L91 29 Z"
+                    fill="#a9d5e6"/>
+
+                <path
+                    d="M61 16 L61 29"
+                    stroke="#101419"
+                    stroke-width="3"/>
+
+                <rect x="105" y="34"
+                    width="9" height="6"
+                    rx="2" fill="#fff2a6"/>
+
+                <rect x="5" y="34"
+                    width="6" height="6"
+                    rx="2" fill="#e97862"/>
+
+                <circle cx="28" cy="49" r="12"
+                    fill="#11161c"/>
+
+                <circle cx="92" cy="49" r="12"
+                    fill="#11161c"/>
+
+                <circle cx="28" cy="49" r="5"
+                    fill="#aeb8c4"/>
+
+                <circle cx="92" cy="49" r="5"
+                    fill="#aeb8c4"/>
+
+            </svg>
+        </div>
+    `;
+}
+
+roadScene("heroRoad");
+roadScene("dashboardRoad");
+roadScene("lightRoad");
+
+function bar(label, value, width, color) {
+
+    return `
+        <div class="barlabel">
+            <span>${label}</span>
+            <strong>${value}</strong>
+        </div>
+
+        <div class="bar">
+            <span style="width:${width}%;
+                         background:${color}">
+            </span>
+        </div>
+    `;
+}
+
+function chart(index) {
+
+    if (index === 0) {
+
+        let dots = "";
+
+        for (let i = 0; i < 100; i++) {
+
+            dots += `<div class="dot
+                ${i < 27 ? "fatal" : ""}"></div>`;
+        }
+
+        return `
+            <h3>Outcomes among severe crashes</h3>
+
+            <div class="dotgrid">${dots}</div>
+
+            <div class="legend">
+                <span>
+                    <i style="background:var(--red)"></i>
+                    Fatal: 27.4%
+                </span>
+
+                <span>
+                    <i style="background:var(--blue)"></i>
+                    Serious injury: 72.6%
+                </span>
+            </div>
+
+            <p class="muted">
+                Each square represents approximately
+                one percentage point of the sample.
+            </p>
+        `;
+    }
+
+    if (index === 1) {
+
+        return `
+            <h3>Recorded speeding and fatal odds</h3>
+
+            <svg class="gauge" viewBox="0 0 300 185"
+                 role="img"
+                 aria-label="Odds ratio gauge showing 1.62">
+
+                <path d="M30 145 A120 120 0 0 1 270 145"
+                    fill="none"
+                    stroke="#39434e"
+                    stroke-width="20"/>
+
+                <path d="M30 145 A120 120 0 0 1 270 145"
+                    fill="none"
+                    stroke="#ffd15c"
+                    stroke-width="20"
+                    pathLength="100"
+                    stroke-dasharray="62 100"/>
+
+                <line x1="150" y1="145"
+                    x2="190" y2="48"
+                    stroke="#e97862"
+                    stroke-width="5"
+                    stroke-linecap="round"/>
+
+                <circle cx="150" cy="145" r="9"
+                    fill="#f5f3ed"/>
+
+                <text x="150" y="112"
+                    fill="#f5f3ed"
+                    font-size="29"
+                    font-weight="bold"
+                    text-anchor="middle">
+                    1.62×
+                </text>
+
+                <text x="25" y="173"
+                    fill="#aeb8c4"
+                    font-size="12">1.0</text>
+
+                <text x="255" y="173"
+                    fill="#aeb8c4"
+                    font-size="12">2.0</text>
+
+            </svg>
+
+            ${bar("Reference", "1.00", 50, "var(--blue)")}
+
+            ${bar("Recorded speeding", "1.62",
+                81, "var(--red)")}
+
+            <p class="muted">
+                Adjusted odds ratios, not driving speed
+                or fatal probabilities.
+            </p>
+        `;
+    }
+
+    if (index === 2) {
+
+        return `
+            <h3>Alcohol involvement by lighting</h3>
+
+            ${bar("Daylight", "1.51",
+                75.5, "var(--yellow)")}
+
+            ${bar("Darkness", "1.42",
+                71, "var(--blue)")}
+
+            <p>
+                Estimated adjusted alcohol odds ratios
+                under each lighting condition.
+            </p>
+
+            <p class="muted">
+                A numerical difference does not necessarily
+                imply a statistically significant interaction.
+            </p>
+        `;
+    }
+
+    if (index === 3) {
+
+        return `
+            <h3>Interaction and uncertainty</h3>
+
+            <svg viewBox="0 0 340 155"
+                 width="100%"
+                 role="img"
+                 aria-label="Estimate 0.94, confidence interval
+                 0.85 to 1.04, crossing the null value of 1">
+
+                <line x1="30" y1="100"
+                    x2="310" y2="100"
+                    stroke="#aeb8c4"/>
+
+                <line x1="190" y1="20"
+                    x2="190" y2="110"
+                    stroke="#f5f3ed"
+                    stroke-dasharray="5 5"/>
+
+                <line x1="70" y1="65"
+                    x2="222" y2="65"
+                    stroke="#ffd15c"
+                    stroke-width="5"
+                    stroke-linecap="round"/>
+
+                <circle cx="142" cy="65" r="8"
+                    fill="#e97862"/>
+
+                <g fill="#f5f3ed"
+                   font-size="12"
+                   text-anchor="middle">
+
+                    <text x="70" y="48">0.85</text>
+                    <text x="142" y="48">0.94</text>
+                    <text x="222" y="48">1.04</text>
+
+                    <text x="30" y="120">0.80</text>
+                    <text x="110" y="120">0.90</text>
+                    <text x="190" y="120">1.00</text>
+                    <text x="270" y="120">1.10</text>
+
+                    <text x="190" y="145">
+                        Null value = 1
+                    </text>
+
+                </g>
+
+            </svg>
+
+            <div class="number"
+                 style="font-size:2.4rem">
+                p = 0.224
+            </div>
+
+            <p class="muted">
+                The 95% confidence interval includes 1.
+                Insufficient evidence of an interaction.
+            </p>
+        `;
+    }
+
+    return `
+        <h3>Why denominators matter</h3>
+
+        <div class="eyebrow">
+            Hypothetical example
+        </div>
+
+        <p>County A: 100 severe crashes</p>
+
+        ${bar("Vehicle miles", "10 million",
+            100, "var(--blue)")}
+
+        <p>County B: 50 severe crashes</p>
+
+        ${bar("Vehicle miles", "1 million",
+            10, "var(--yellow)")}
+
+        <p>
+            County A: 10 severe crashes per million miles.
+        </p>
+
+        <p>
+            County B: 50 severe crashes per million miles.
+        </p>
+
+        <p class="muted">
+            Illustrative numbers, not actual county data.
+            More crashes do not automatically mean greater
+            crash risk per mile.
+        </p>
+    `;
+}
+
+document.querySelectorAll(".mobilechart").forEach(el => {
+
+    el.innerHTML = chart(Number(el.dataset.chart));
+});
+
+const steps = [...document.querySelectorAll(".step")];
+const links = [...document.querySelectorAll(".route a")];
+
+let activeIndex = -1;
+
+function updateScroll() {
+
+    const totalHeight =
+        document.documentElement.scrollHeight - innerHeight;
+
+    document.getElementById("progress").style.width =
+        (100 * scrollY / Math.max(totalHeight, 1)) + "%";
+
+    let nearest = 0;
+    let distance = Infinity;
+
+    steps.forEach((step, index) => {
+
+        const rect = step.getBoundingClientRect();
+
+        const d = Math.abs(
+            rect.top + rect.height / 2 - innerHeight / 2
+        );
+
+        if (d < distance) {
+            distance = d;
+            nearest = index;
+        }
+    });
+
+    if (nearest !== activeIndex) {
+
+        activeIndex = nearest;
+
+        document.getElementById("visual").innerHTML =
+            chart(activeIndex);
+
+        document.getElementById("checkpoint").textContent =
+            `Checkpoint 0${activeIndex + 1} / 05`;
+
+        const road = document.getElementById("dashboardRoad");
+
+        road.classList.toggle("night", activeIndex === 2);
+
+        road.querySelector(".car").style.left =
+            (5 + activeIndex * 13) + "%";
+
+        links.forEach((link, index) => {
+
+            link.classList.toggle(
+                "current",
+                index === activeIndex
+            );
+        });
+    }
+}
+
+window.addEventListener("scroll", updateScroll, {
+    passive: true
+});
+
+window.addEventListener("resize", updateScroll);
+
+updateScroll();
+
+let answered = 0;
+let correct = 0;
+
+function updateScore() {
+
+    document.getElementById("score").textContent =
+        `${answered} / 5 checkpoints · ${correct} correct`;
+
+    document.getElementById("finalScore").textContent =
+        `${correct} / 5`;
+
+    let message;
+
+    if (answered < 5) {
+
+        message =
+            `You have completed ${answered} of 5 checkpoints.`;
+
+    } else if (correct === 5) {
+
+        message =
+            "Excellent work! You navigated every checkpoint correctly.";
+
+    } else if (correct >= 3) {
+
+        message =
+            "Great investigation. Review the explanations to strengthen your statistical reasoning.";
+
+    } else {
+
+        message =
+            "Every checkpoint is a learning opportunity. Try the investigation again.";
+    }
+
+    document.getElementById("finalMessage").textContent =
+        message;
+}
+
+document.querySelectorAll(".quiz").forEach(quiz => {
+
+    quiz.querySelectorAll("button").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            if (quiz.dataset.done) return;
+
+            quiz.dataset.done = "true";
+
+            answered++;
+
+            const isCorrect =
+                button.dataset.choice === quiz.dataset.correct;
+
+            if (isCorrect) correct++;
+
+            button.classList.add(
+                isCorrect ? "correct" : "incorrect"
+            );
+
+            quiz.querySelector(
+                `[data-choice="${quiz.dataset.correct}"]`
+            ).classList.add("correct");
+
+            quiz.querySelectorAll("button").forEach(b => {
+
+                b.disabled = true;
+            });
+
+            quiz.querySelector(".feedback").textContent =
+                (isCorrect ? "Correct! " : "Not quite. ") +
+                quiz.dataset.explain;
+
+            updateScore();
+        });
+    });
+});
+
+function updateProbability() {
+
+    const p =
+        Number(document.getElementById("baseline").value) / 100;
+
+    const oddsRatio = 1.62;
+
+    const adjusted =
+        oddsRatio * p / (1 - p + oddsRatio * p);
+
+    document.getElementById("baselineValue").textContent =
+        (p * 100).toFixed(0) + "%";
+
+    document.getElementById("baseLabel").textContent =
+        (p * 100).toFixed(0) + "%";
+
+    document.getElementById("adjustedLabel").textContent =
+        (adjusted * 100).toFixed(1) + "%";
+
+    document.getElementById("baseBar").style.width =
+        (p * 100) + "%";
+
+    document.getElementById("adjustedBar").style.width =
+        (adjusted * 100) + "%";
+
+    document.getElementById("difference").textContent =
+        "+" + ((adjusted - p) * 100).toFixed(1) + " pp";
+}
+
+document.getElementById("baseline").addEventListener(
+    "input",
+    updateProbability
+);
+
+updateProbability();
+
+let night = false;
+
+document.getElementById("lightToggle").addEventListener(
+    "click",
+    function() {
+
+        night = !night;
+
+        document.getElementById("lightRoad")
+            .classList.toggle("night", night);
+
+        this.textContent = night
+            ? "Switch to daylight"
+            : "Switch to darkness";
+
+        this.setAttribute("aria-pressed", night);
+
+        document.getElementById("lightOR").textContent =
+            night ? "1.42×" : "1.51×";
+
+        document.getElementById("lightText").textContent =
+            night
+                ? "In darkness, recorded alcohol involvement was associated with 42% higher adjusted fatal odds."
+                : "In daylight, recorded alcohol involvement was associated with 51% higher adjusted fatal odds.";
+    }
+);
+
+document.getElementById("reset").addEventListener(
+    "click",
+    () => {
+
+        answered = 0;
+        correct = 0;
+
+        document.querySelectorAll(".quiz").forEach(quiz => {
+
+            delete quiz.dataset.done;
+
+            quiz.querySelectorAll("button").forEach(button => {
+
+                button.disabled = false;
+
+                button.classList.remove(
+                    "correct",
+                    "incorrect"
+                );
+            });
+
+            quiz.querySelector(".feedback").textContent = "";
+        });
+
+        updateScore();
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+);
+
+</script>
+
+</body>
+</html>
